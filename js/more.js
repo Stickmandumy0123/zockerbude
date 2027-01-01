@@ -136,8 +136,8 @@ G({id:'mancala',n:'Mancala',c:'Brett',i:'i_mancala',bg:'#e59a2c',h:'Tippe eine d
         if(store)g.append(svg('rect',{x:x-23,y:48,width:46,height:208,rx:23,fill:'#6b3f22',stroke:LINE,'stroke-width':4}));
         else g.append(svg('circle',{cx:x,cy:y,r:18.5,fill:'#6b3f22',stroke:LINE,'stroke-width':4}),svg('circle',{cx:x,cy:y+2,r:15,fill:'#8a5430'}));
         if(hl&&(hl[0]===i||hl[1]===i)){const q=svg('circle',{cx:x,cy:store?152:y,r:store?26:22,fill:'none',stroke:'#fff','stroke-width':4});g.append(q);wa(q,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],300);q.style.transformOrigin=`${x}px ${store?152:y}px`;}
-        for(let k=0;k<Math.min(n,store?30:14);k++){let sx,sy;if(store){sx=x-12+(k%3)*12;sy=y+90-(k/3|0)*11;}else{const a=k*2.4,rr=Math.min(11.5,3.6*Math.sqrt(k+.4));sx=x+Math.cos(a)*rr;sy=y+2+Math.sin(a)*rr;}
-          g.append(svg('circle',{cx:sx,cy:sy,r:store?4.8:4.2,fill:SEED[k%6],stroke:LINE,'stroke-width':1.6}));}
+        for(let k=0;k<Math.min(n,store?30:14);k++){let sx,sy;if(store){sx=x-12+(k%3)*12;sy=y+90-(k/3|0)*11;}else{const a=k*2.4,rr=Math.min(11,5*Math.sqrt(k));sx=x+Math.cos(a)*rr;sy=y+2+Math.sin(a)*rr;}
+          g.append(svg('circle',{cx:sx,cy:sy,r:store?4.8:4,fill:SEED[k%6],stroke:LINE,'stroke-width':1.6}));}
         g.append(svg('text',{x,y:store?74:y<150?y-28:y+40,'text-anchor':'middle','font-size':store?20:15,'font-family':'Lilita',fill:'#fff',stroke:LINE,'stroke-width':4,'paint-order':'stroke'},n));
         if(mine&&!store&&S.b[i]>0&&Math.floor(i/7)===t)g.append(svg('circle',{cx:x,cy:y,r:21,fill:'transparent',onclick:()=>act(i-t*7),style:'cursor:pointer'}));}
       if(fl){const[x0,y0]=pos(fl[0]),[x1,y1]=pos(fl[1]),f=svg('circle',{cx:x0,cy:y0,r:6,fill:'#fff',stroke:LINE,'stroke-width':2.5});g.append(f);wa(f,[{transform:'translate(0,0) scale(1)'},{transform:`translate(${(x1-x0)/2}px,${(y1-y0)/2-14}px) scale(1.5)`},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(1)`}],210,{easing:'ease-in-out',fill:'both'});}
@@ -224,8 +224,9 @@ G({id:'darts',n:'Darts',c:'Action',i:'i_darts',bg:'#c23b3b',h:'301 Punkte, 3 Pfe
       mem.lock=!!fly||!(S.turn===mem.me&&!S.end);
       if(!mem.lock&&a.ph<3){const v=190*Math.sin(1.6*(t-a.t0)+a.phi),ln=(x1,y1,x2,y2,f)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=LINE;c.lineWidth=7;c.stroke();c.strokeStyle=f;c.lineWidth=3.5;c.stroke();};
         if(a.ph===0)ln(200+v*DS,0,200+v*DS,400,'#ffe14d');else{ln(200+a.x*DS,0,200+a.x*DS,400,'#7dff9a');if(a.ph===1){ln(0,200+v*DS,400,200+v*DS,'#ffe14d');ell(c,200+a.x*DS,200+v*DS,8,8,null,3);}}}
-      if(mem.info){const m=mem.lock?(S.end?'':S.turn===mem.me?'':nm(S.turn)+' wirft …'):a.ph===0?'Tippe: senkrechte Linie festhalten':'Tippe: waagerechte Linie festhalten';if(mem.info.textContent!==m)mem.info.textContent=m;}});
-    if(fresh){mem.info=el('p',{class:'hint'},'');r.append(mem.info,el('button',{class:'big pbtn',onclick:tap},'Tippen'));}}});
+      if(mem.info){const m=mem.lock?(S.end?'':S.turn===mem.me?'':nm(S.turn)+' wirft …'):a.ph===0?'Tippe: senkrechte Linie festhalten':'Tippe: waagerechte Linie festhalten';if(mem.info.textContent!==m)mem.info.textContent=m;}
+      if(mem.sb){const m=S.rem.map((v,i)=>nm(i)+' '+v).join('  ·  ')+'  (Pfeil '+Math.min(3,S.dn+1)+'/3)';if(mem.sb.textContent!==m)mem.sb.textContent=m;}});
+    if(fresh){mem.sb=el('p',{class:'hint'},'');mem.info=el('p',{class:'hint'},'');r.append(mem.sb,mem.info,el('button',{class:'big pbtn',onclick:tap},'Tippen'));}}});
 
 // ================= Billard (8-Ball)
 const PW=560,PH=280,PR=10,PK=360/560,PPK=[[0,0,18],[280,-3,16],[560,0,18],[0,280,18],[280,283,16],[560,280,18]];
@@ -265,7 +266,7 @@ G({id:'pool',n:'Billard',c:'Action',i:'i_pool',bg:'#2f5fb0',h:'8-Ball: Wer zuers
     const last=fr[fr.length-1];s.b=B.map((b,i)=>b.on?last[i]:null);s.tr=phEnc(fr,16);s.id++;
     const cueIn=out.includes(0),cleared=grp&&range(16).filter(i=>i>0&&pTyp(i)===grp).every(i=>pre[i]==null);let foul=false,why='';
     if(first==null){foul=true;why='Keine Kugel getroffen';}else if(grp){if(!(pTyp(first)===grp||(first===8&&cleared))){foul=true;why='Falsche Kugel zuerst';}}else if(first===8){foul=true;why='Schwarze zuerst getroffen';}
-    if(cueIn){foul=true;why='Weiße versenkt';}if(!foul&&!out.length&&!rail){foul=true;why='Keine Bande berührt';}
+    if(cueIn){foul=true;why='Weiße versenkt';}
     if(out.includes(8)){const ok=!foul&&cleared;winTeam(s,ok?t:1-t);s.end.t=ok?'Schwarze sauber versenkt':'Schwarze zu früh oder mit Foul versenkt';s.note='';return;}
     if(!grp&&!foul){const f=out.find(i=>i!==0&&i!==8);if(f){s.grp[t]=pTyp(f);s.grp[1-t]=pTyp(f)==='s'?'h':'s';}}
     const cont=!foul&&out.some(i=>i>0&&pTyp(i)===s.grp[t]);

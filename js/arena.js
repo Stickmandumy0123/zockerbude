@@ -165,7 +165,7 @@ function mnyPaint(c,dt,t,mem,me){c.clearRect(0,0,400,400);const s=mem.s,K=.9,sid
   c.strokeStyle='rgba(255,255,255,.1)';c.lineWidth=3;c.beginPath();c.arc(200,200,90,0,TAU);c.stroke();c.beginPath();c.arc(200,200,140,0,TAU);c.stroke();
   for(let p=0;p<s.n;p++){c.save();c.translate(200,200);c.rotate(-ZXROT[MNYSIDE[p]]);c.translate(-200,-200);mem.kick[p]=Math.max(0,mem.kick[p]-dt*4);mnySafe(c,col(p),mem.kick[p],t);c.restore();}
   c.restore();
-  for(let p=0;p<s.n;p++){const q=V.to(...[[200,310],[200,90],[90,200],[310,200]][p]);label(c,String(s.sc[p]),q[0],q[1],34,col(p));}
+  for(let p=0;p<s.n;p++){const q=V.to(...[[200,366],[200,34],[34,200],[366,200]][p]);label(c,String(s.sc[p]),q[0],q[1],32,'#fff');}
   c.save();zxView(c,sideName,K);
   const mine=s.it.find(q=>q.h.includes(me));
   for(const q of s.it){const lead=mine===q&&mem.ptr,g=lead?{x:Math.max(16,Math.min(384,mem.ptr[0])),y:Math.max(16,Math.min(384,mem.ptr[1]))}:glide(mem,'i'+q.i,q.x,q.y,dt),held=q.h.length>0,tn=q.tn||0,lift=held?1:0;

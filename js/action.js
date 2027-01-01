@@ -142,7 +142,7 @@ G({id:'pong',n:'Tischtennis',c:ACT,i:'i_pong',bg:'#2a6fdb',h:'Zieh mit dem Finge
 
 // ---------- Panzer: Kistenlabyrinth von oben, Stick fahren, Knopf schiessen
 const TKN=400,TKC=[],TKS=[[60,60],[340,340],[340,60],[60,340]];
-['..........','..#....#..','.#......#.','...####...','..#....#..','..#....#..','...####...','.#......#.','..#....#..','..........'].forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='#')TKC.push([x*40,y*40]);}));
+['..........','....##....','..........','..##..##..','.#......#.','.#......#.','..##..##..','..........','....##....','..........'].forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='#')TKC.push([x*40,y*40]);}));
 const tkHit=(x,y,r)=>x<r||y<r||x>TKN-r||y>TKN-r||TKC.some(([a,b])=>x>a-r&&x<a+40+r&&y>b-r&&y<b+40+r);
 function tkRound(s){s.t=range(s.n).map(p=>{const[x,y]=TKS[p];return{x,y,a:+Math.atan2(200-y,200-x).toFixed(2),hp:3,cd:0,inv:0,f:0};});s.b=[];s.wait=2.4;s.fin=0;}
 function tkBullet(s,b,dt){let nx=b.x+b.vx*dt,ny=b.y+b.vy*dt;const hx=tkHit(nx,b.y,3),hy=tkHit(b.x,ny,3);
