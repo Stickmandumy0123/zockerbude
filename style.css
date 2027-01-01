@@ -35,3 +35,4 @@ canvas.stage{display:block;width:100%;touch-action:none;border-radius:18px;borde
 .round{width:92px;height:92px;border-radius:50%;background:#ffc629;padding:0;font-size:18px;touch-action:none}
 svg.board{display:block;width:100%;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.rnd{background:#fff}#skip{margin-top:14px}

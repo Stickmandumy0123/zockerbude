@@ -53,6 +53,12 @@ function hostMsg(m){
     notice='';
   }
   else if(m.t==='pick'&&i>=0){startGame(m.g);}
+  else if(m.t==='rand'&&i>=0){
+    // match pruefen: tippen zwei gleichzeitig, wird nur einmal uebersprungen
+    if(m.match!==L.match)return;
+    if(m.skip&&L.game&&!(L.skipped=L.skipped||[]).includes(L.game))L.skipped.push(L.game);
+    startGame(randomGame());
+  }
   else if(m.t==='menu'&&i>=0){L.game=L.s=null;}
   else if(m.t==='kick'&&m.id===myId){L.players.splice(m.p,1);L.game=L.s=null;}
   else if(m.t==='act'&&i>=0&&L.s&&m.match===L.match&&!L.s.end){
@@ -65,10 +71,18 @@ function hostMsg(m){
 }
 const game=()=>GAMES.find(g=>g.id===L.game);
 function countWin(){const s=L.s;if(s.end&&!s.counted){s.counted=true;if(s.end.w.length<L.players.length)s.end.w.forEach(p=>L.players[p].wins++);}}
+// Zufall: nichts Uebersprungenes, und erst wieder von vorn, wenn alle dran waren
+function randomGame(){
+  const ids=GAMES.filter(g=>g.bg).map(g=>g.id);L.skipped=L.skipped||[];L.seen=L.seen||[];
+  let pool=ids.filter(x=>!L.skipped.includes(x)&&!L.seen.includes(x)&&x!==L.game);
+  if(!pool.length){L.seen=[];pool=ids.filter(x=>!L.skipped.includes(x)&&x!==L.game);}
+  if(!pool.length){L.skipped=[];pool=ids.filter(x=>x!==L.game);}
+  return pool[Math.random()*pool.length|0];
+}
 function startGame(id){
   const g=GAMES.find(x=>x.id===id&&x.bg)||GAMES.find(x=>x.id===id),n=L.players.length;if(!g||n<2)return;
   CTX.players=L.players;const seed=Math.random()*1e9|0,R=RNG(seed);
-  L.game=id;L.match++;inputs={};
+  L.game=id;L.match++;inputs={};L.seen=[...(L.seen||[]).filter(x=>x!==id),id];
   L.s=g.race?{n,seed,sc:Array(n).fill(0),done:Array(n).fill(false),t0:Date.now()}:g.init(n,R);
   L.s.n=n;
   clearInterval(L.tick);
@@ -130,6 +144,7 @@ function lobby(){document.body.style.background='';
     el('button',{class:'big',onclick:e=>{if(navigator.share)navigator.share({title:'Zockerbude',url:link}).catch(()=>{});else navigator.clipboard.writeText(link).then(()=>e.target.textContent='Link kopiert');}},'Link an Freunde schicken'),
     chips(null,i=>L.players[i].wins+(L.players[i].wins===1?' Sieg':' Siege')),
     L.players.length<2?el('p',{class:'center muted'},'Warte auf mindestens einen Mitspieler …'):el('p',{class:'center muted'},'Wer mag, tippt ein Spiel an.'),
+    el('button',{class:'big rnd',disabled:L.players.length<2,onclick:()=>send({t:'rand',match:L.match})},die(5,'#f0483e','width:38px'),'Zufälliges Spiel'),
     ...cats.flatMap(c=>[el('h3',null,c),el('div',{class:'games'},ready.filter(g=>g.c===c).map(g=>el('button',{disabled:L.players.length<2,style:'background:'+(g.bg||'#2f566e'),onclick:()=>send({t:'pick',g:g.id})},ART[g.i]?pic(g.i):null,el('b',null,g.n))))]),
     isHost&&L.players.length>1?el('div',null,el('h3',null,'Entfernen'),row(L.players.map((p,i)=>i===me?null:btn(p.name+' entfernen',()=>send({t:'kick',p:i}))))):null);
   window.scrollTo(0,y);
@@ -139,7 +154,7 @@ function gameScreen(){
   if(mem.match!==L.match||!document.getElementById('board')){
     mem={match:L.match};
     app.replaceChildren(el('div',{class:'top'},el('button',{'aria-label':'Zurück zum Menü',onclick:()=>{if(L.s.end||confirm('Spiel für alle abbrechen?'))send({t:'menu'});}},pic('back','#14161f')),el('h2',null,g.n),el('button',{'aria-label':'Spielregeln',onclick:()=>alert(g.h)},'?')),
-      el('div',{id:'chips'}),el('div',{id:'msg',class:'msg'}),el('div',{id:'board'}),el('div',{id:'foot'}));
+      el('div',{id:'chips'}),el('div',{id:'msg',class:'msg'}),el('div',{id:'board'}),el('div',{id:'foot'}),el('div',{id:'skip'}));
     window.scrollTo(0,0);
   }
   const $=id=>document.getElementById(id);
@@ -147,13 +162,14 @@ function gameScreen(){
   $('chips').replaceChildren(chips(turn,g.race?i=>s.sc[i]+(s.done[i]?' fertig':''):g.score?i=>g.score(s,i):null));
   let msg=s.end?(s.end.w.length===L.players.length||!s.end.w.length?'Unentschieden!':s.end.w.map(nm).join(' & ')+(s.end.w.length>1?' gewinnen!':' gewinnt!')):(turn!=null?(turn===me?'Du bist dran!':nm(turn)+' ist dran'):'');
   $('msg').replaceChildren(msg,s.end&&s.end.t?el('div',{class:'muted'},s.end.t):s.note?el('div',{class:'muted'},s.note):'');
+  if(!!s.end!==mem.sk){mem.sk=!!s.end;const now=L.match;$('skip').replaceChildren(s.end?'':row(btn('Spiel überspringen',()=>send({t:'rand',skip:true,match:now}))));}
   const match=L.match,act=a=>send({t:'act',a,match});
   if(g.race){
     if(!mem.l){mem.q=g.make(RNG(s.seed),s.n);mem.l=g.start(mem.q);mem.report=(sc,done,win)=>{if(mem.sentDone)return;if(done)mem.sentDone=true;mem.sc=sc;act({sc,done,win});};
       mem.draw=()=>{if(mem.match===L.match)g.draw($('board'),mem.l,mem.draw,mem.report,mem);};mem.draw();}
     $('foot').replaceChildren(!s.end&&!s.done[me]?row(btn('Aufgeben / Fertig',()=>mem.report(mem.sc||0,true,false))):'');
   }else{const js=g.tick?0:JSON.stringify(s);if(g.tick||js!==mem.js){mem.js=js;g.draw($('board'),s,me,act,mem,d=>send({t:'in',d}));}}
-  if(s.end)$('foot').replaceChildren(row(btn('Nochmal',()=>send({t:'pick',g:g.id})),btn('Anderes Spiel',()=>send({t:'menu'}))));
+  if(s.end)$('foot').replaceChildren(row(btn('Zufälliges Spiel',()=>send({t:'rand',match:L.match}),false,'background:#ffc629'),btn('Nochmal',()=>send({t:'pick',g:g.id})),btn('Anderes Spiel',()=>send({t:'menu'}))));
   else if(isHost&&turn!=null&&L.players[turn]&&L.players[turn].off)$('foot').replaceChildren(row(btn(nm(turn)+' überspringen',()=>send({t:'skip'}))));
 }
 window.addEventListener('hashchange',()=>location.reload());
