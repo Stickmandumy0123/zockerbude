@@ -24,6 +24,6 @@ const teamCol=t=>col(t);
 const nextP=(s,skip)=>{const n=s.n;let t=s.turn;for(let i=0;i<n;i++){t=(t+1)%n;if(!skip||!skip(t))break;}s.turn=t;return t;};
 function winTeam(s,t){s.end={w:range(s.n).filter(p=>team(p)===t)};}
 function winBest(s,sc,low){const b=(low?Math.min:Math.max)(...sc);s.end={w:range(s.n).filter(p=>sc[p]===b),t:sc.map((v,i)=>nm(i)+': '+v).join(' · ')};}
-const COLS=['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#42d4f4','#f032e6','#ffd000','#bfef45','#9a6324'];
+const COLS=['#f0483e','#2f9bf2','#35b56a','#ffc629','#9b5de5','#ff7f32','#ff6fae','#12b5b0','#a8714a','#f4f6fa'];
 // Wettlauf-Spiele: jeder spielt fuer sich am gleichen Raetsel
 function RACE(g){g.race=true;G(g);}
