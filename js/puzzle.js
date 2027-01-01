@@ -314,7 +314,7 @@ RACE({id:'fruitmerge',n:'Früchte stapeln',c:RZ,i:'i_fruitmerge',bg:'#ff6fae',
         c.setLineDash([3,9]);c.strokeStyle='rgba(20,22,31,.3)';c.lineWidth=3;c.beginPath();c.moveTo(mem.sx,74+r0);c.lineTo(mem.sx,FMFL);c.stroke();c.setLineDash([]);
         const sp=Math.max(0,1-Math.max(0,L.cd)/.45);if(sp>0){c.save();c.globalAlpha=Math.min(1,sp*1.5);stamp(c,FMF[L.cur][0],mem.sx,74-(1-sp)*20,r0*2.95*(.6+.4*sp));c.restore();}}
       // Fruechte
-      for(const a of L.f){const fr=FMF[a.lv],s=fr[1]*2.95*(1+a.pop*.3);c.save();c.globalAlpha=.22;ell(c,a.x+3,a.y+5,fr[1]*.92,fr[1]*.85,'#000',0);c.restore();stamp(c,fr[0],a.x,a.y,s,a.ag);}
+      for(const a of L.f){const fr=FMF[a.lv],s=fr[1]*2.95*(1+a.pop*.3);c.save();c.globalAlpha=.22;ell(c,a.x+3,a.y+5,fr[1]*.92,fr[1]*.85,'#000',0);c.restore();stamp(c,fr[0],a.x,a.y,s,a.ag);if(a.lv>=1){const q=fr[1]/30;c.save();c.translate(a.x,a.y+fr[1]*.08);c.rotate(a.ag||0);c.scale(q,q);for(const k of[-1,1])ell(c,k*9,-3,3,3.6,'#14161f');c.beginPath();c.arc(0,2,7,.2,Math.PI-.2);c.strokeStyle='#14161f';c.lineWidth=2.4;c.stroke();c.restore();}}
       // Glasrand vorn
       jar();c.strokeStyle=LINE;c.lineWidth=6;c.stroke();c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=4;c.beginPath();c.moveTo(FMX0+8,150);c.lineTo(FMX0+8,FMFL-40);c.stroke();
       zxDraw(c,mem,dt);

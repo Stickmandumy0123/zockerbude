@@ -84,9 +84,9 @@ G({id:'race',n:'Autorennen',c:ACT,i:'i_race',bg:'#8a4fe3',h:'Dein Auto gibt selb
       else if(s.tm<.9&&!s.end)label(c,'LOS!',200,205,84,'#ffc629',9);});}});
 
 // ---------- Elfmeter: Schütze und Torwart wählen verdeckt eine Ecke, dann fliegt der Ball
-const PN_R=[[74,104,88,66],[74,172,88,66],[164,104,72,134],[238,104,88,66],[238,172,88,66]];   // Zonen im Tor: x,y,b,h
+const PN_R=[[74,104,88,134],[164,104,72,134],[238,104,88,134]];   // Zonen im Tor: x,y,b,h
 const PN_Z=PN_R.map(q=>[q[0]+q[2]/2,q[1]+q[3]/2]);
-const PN_DIVE=[[-1.0,0],[-1.4,0],[0,1],[1.0,0],[1.4,0]];   // Drehung des Torwarts je Zone
+const PN_DIVE=[[-1.2,0],[0,1],[1.2,0]];   // Drehung des Torwarts je Zone
 const pnMem=(s,t)=>range(s.n).filter(p=>team(p)===t);
 function pnSeat(s){const t=s.t,sh=pnMem(s,t),gk=pnMem(s,1-t);s.sh=sh[s.k[t]%sh.length];s.gk=gk[s.k[t]%gk.length];s.ph=0;s.z=-1;s.turn=s.sh;
   s.note=nm(s.sh)+' schießt, '+nm(s.gk)+' hält'+(s.n>2?' ('+teamName(t)+')':'');}
@@ -124,7 +124,7 @@ function pnPaint(c,dt,t,mem){const s=mem.s,me=mem.me;c.clearRect(0,0,400,470);
     if(on){ell(c,PN_Z[i][0],PN_Z[i][1],13,13,null,0);c.beginPath();c.arc(PN_Z[i][0],PN_Z[i][1],11,0,TAU);c.moveTo(PN_Z[i][0]-19,PN_Z[i][1]);c.lineTo(PN_Z[i][0]+19,PN_Z[i][1]);c.moveTo(PN_Z[i][0],PN_Z[i][1]-19);c.lineTo(PN_Z[i][0],PN_Z[i][1]+19);c.strokeStyle='#fff';c.lineWidth=4;c.stroke();}});
   // Torwart
   const gcol=col(an?an.gk:s.gk),stand=[200,190];let kx=stand[0],ky=stand[1]+(an?0:Math.sin(t*3)*2),kr=0,arms=false;
-  if(an){const u=zxOut((an.t-.05)/.45),z=an.g;kx=stand[0]+(PN_Z[z][0]-stand[0])*u;ky=stand[1]+(PN_Z[z][1]+(z===2?30:z%2?28:14)-stand[1])*u-(z===2?Math.sin(u*Math.PI)*0:0);kr=PN_DIVE[z][0]*u;arms=u>.05;}
+  if(an){const u=zxOut((an.t-.05)/.45),z=an.g;kx=stand[0]+(PN_Z[z][0]-stand[0])*u;ky=stand[1]+(PN_Z[z][1]+(z===1?30:22)-stand[1])*u-(z===2?Math.sin(u*Math.PI)*0:0);kr=PN_DIVE[z][0]*u;arms=u>.05;}
   pnKeeper(c,kx,ky,kr,gcol,arms);
   // Netz vorn, Pfosten
   c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=1.5;c.beginPath();for(let x=74;x<=326;x+=14){c.moveTo(x,104);c.lineTo(x,238);}for(let y=104;y<=238;y+=14){c.moveTo(74,y);c.lineTo(326,y);}c.stroke();
@@ -132,8 +132,8 @@ function pnPaint(c,dt,t,mem){const s=mem.s,me=mem.me;c.clearRect(0,0,400,470);
   box(c,64,98,14,146,4,'#fff',4);box(c,322,98,14,146,4,'#fff',4);box(c,64,92,272,14,4,'#fff',4);
   // Ball
   let bx=200,by=376,bs=1,show=true;
-  if(an){const u=zxOut((an.t-.08)/.5),q=PN_Z[an.z];bx=200+(q[0]-200)*u;by=376+(q[1]-376)*u-Math.sin(u*Math.PI)*26;bs=1-.5*u;
-    if(an.t>.58){const d=an.t-.58;if(an.r){bs=.5;}else{bx=q[0]+(an.z===2?0:(an.z<2?-1:1)*d*70);by=q[1]+d*d*520-d*60;bs=.5+d*.25;}}
+  if(an){const u=zxOut((an.t-.08)/.5),q=PN_Z[an.z];bx=200+(q[0]-200)*u+(an.z===1?0:an.z<1?1:-1)*36*Math.sin(u*Math.PI);by=376+(q[1]-376)*u-Math.sin(u*Math.PI)*26;bs=1-.5*u;
+    if(an.t>.58){const d=an.t-.58;if(an.r){bs=.5;}else{bx=q[0]+(an.z===1?0:(an.z<1?-1:1)*d*70);by=q[1]+d*d*520-d*60;bs=.5+d*.25;}}
     if(an.t<.08){bx=200;by=376;}}
   else if(mem.pop>0){bs=1-mem.pop;}
   mem.pop=Math.max(0,(mem.pop||0)-dt*3);if(an&&an.t>1.8)mem.pop=1;
@@ -146,25 +146,27 @@ function pnPaint(c,dt,t,mem){const s=mem.s,me=mem.me;c.clearRect(0,0,400,470);
     label(c,String(s.g[q]),372,y,28,'#ffc629',5);}
   // Zustand / Knopf
   if(!s.end&&!an){const w=s.turn===me;
-    if(w&&mem.sent!==s.ph+'_'+s.id){const ok=mem.pick>=0;box(c,50,422,300,42,16,ok?col(me):'rgba(20,22,31,.55)',4);label(c,ok?(s.ph?'HECHTEN!':'SCHIESSEN!'):(s.ph?'Tippe eine Ecke zum Hechten':'Tippe eine Ecke zum Schießen'),200,444,ok?26:18,'#fff');}
+    if(w&&mem.sent!==s.ph+'_'+s.id){box(c,50,422,300,42,16,col(me),4);label(c,s.ph?'Wische zum Hechten!':'Wische zum Schießen!',200,444,24,'#fff');}
     else label(c,w?'Warte …':nm(s.turn)+(s.ph?' wählt den Sprung …':' zielt …'),200,444,22,'#fff');}
   if(an&&an.t>.55){const k=Math.min(1,(an.t-.55)*6);label(c,an.r?'TOOOR!':'GEHALTEN!',200,60,58*(.7+.3*k),an.r?'#ffc629':'#fff',8);
     if(!an.fx){an.fx=1;const q=PN_Z[an.z];zxBurst(mem,q[0],q[1],an.r?28:14,an.r?[col(an.sh),'#fff','#ffc629']:['#fff','#ffc629'],200,{life:.8,r:6});mem.pop=0;}}
   zxDraw(c,mem,dt);}
-function pnAct(s,p,a){if(s.end||!a||p!==s.turn)return;const z=a.z;if(!Number.isInteger(z)||z<0||z>4)return;
+function pnAct(s,p,a){if(s.end||!a||p!==s.turn)return;const z=a.z;if(!Number.isInteger(z)||z<0||z>2)return;
   if(s.ph===0){s.z=z;s.ph=1;s.turn=s.gk;s.note=nm(s.gk)+' muss jetzt hechten'+(s.n>2?' ('+teamName(1-s.t)+')':'');return;}
   const t=s.t,goal=s.z!==z?1:0;s.hs[t].push(goal);s.g[t]+=goal;s.k[t]++;s.last={z:s.z,g:z,r:goal,sh:s.sh,gk:s.gk};s.id++;
   if(pnEnd(s))return;s.t=1-t;pnSeat(s);}
-G({id:'penalty',n:'Elfmeter',c:'Party',i:'i_penalty',bg:'#1c9a4e',h:'Abwechselnd schießt ein Spieler und ein anderer hält. Beide wählen geheim eine von fünf Ecken im Tor. Wählt der Torwart dieselbe Ecke, ist der Schuss gehalten, sonst ist es ein Tor. Jedes Team schießt 5-mal, bei Gleichstand gibt es Verlängerung. Zu dritt und viert spielt ihr in zwei Teams und wechselt euch ab.',
+G({id:'penalty',n:'Elfmeter',c:'Party',i:'i_penalty',bg:'#1c9a4e',h:'Abwechselnd schießt ein Spieler und ein anderer hält.\nDer Schütze wischt nach links, nach oben oder nach rechts. Der Ball fliegt mit Kurve ins Tor.\nDer Torwart wischt in dieselbe Richtung, um zu hechten, und sieht den Schuss nicht vorher.\nSpringt er in die richtige Ecke, ist der Schuss gehalten, sonst ist es ein Tor. Jedes Team schießt 5-mal, bei Gleichstand gibt es Verlängerung. Zu dritt und viert spielt ihr in zwei Teams und wechselt euch ab.',
   init(n){const s={n,t:0,k:[0,0],g:[0,0],hs:[[],[]],id:0,last:{z:0,g:0,r:0,sh:0,gk:0}};pnSeat(s);return s;},
   score:(s,i)=>s.g[team(i)],
-  skip(s){if(!s.end)pnAct(s,s.turn,{z:Math.floor(Math.random()*5)});},
-  abot:(s)=>({z:Math.floor(Math.random()*5)}),
+  skip(s){if(!s.end)pnAct(s,s.turn,{z:Math.floor(Math.random()*3)});},
+  abot:(s)=>({z:Math.floor(Math.random()*3)}),
   act:pnAct,
   draw(r,s,me,act,mem){mem.s=s;mem.me=me;mem.act=act;const key=s.turn+'_'+s.ph+'_'+s.id;if(mem.key!==key){mem.key=key;mem.pick=-1;}
-    stage(r,mem,{w:400,h:470,hint:'Tippe eine Ecke im Tor, dann bestätigen.',down:(x,y)=>{const S=mem.s;if(S.end||mem.an||S.turn!==mem.me||mem.sent===S.ph+'_'+S.id)return;
-      const i=PN_R.findIndex(q=>x>=q[0]&&x<q[0]+q[2]&&y>=q[1]&&y<q[1]+q[3]);if(i>=0){mem.pick=i;return;}
-      if(mem.pick>=0&&x>=50&&x<=350&&y>=418&&y<=468){mem.sent=S.ph+'_'+S.id;mem.act({z:mem.pick});}}},()=>{},(c,dt,t)=>pnPaint(c,dt,t,mem));}});
+    const zone=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(l<36)return -1;const h=dx/l;return Math.abs(h)<.38?1:h<0?0:2;};
+    const can=()=>{const S=mem.s;return!(S.end||mem.an||S.turn!==mem.me||mem.sent===S.ph+'_'+S.id);};
+    stage(r,mem,{w:400,h:470,hint:'Wische nach links, nach oben oder nach rechts.',down:(x,y)=>{if(can())mem.sw=[[x,y],[x,y]];},
+      move:(x,y)=>{if(mem.sw){mem.sw[1]=[x,y];mem.pick=zone(mem.sw[0],mem.sw[1]);}},
+      up:()=>{const w=mem.sw;mem.sw=null;if(!w||!can())return;const z=zone(w[0],w[1]);mem.pick=-1;if(z>=0){mem.sent=mem.s.ph+'_'+mem.s.id;mem.act({z});}}},()=>{},(c,dt,t)=>pnPaint(c,dt,t,mem));}});
 
 // ---------- Messerwerfen: alle werfen gleichzeitig auf dieselbe drehende Scheibe, wer ein steckendes Messer trifft, verliert die Runde
 const KF_R=98,KF_CX=200,KF_CY=186,KF_AMMO=6,KF_FLY=.22;
@@ -248,50 +250,53 @@ function moMole(c,x,y,u,o){// u: 0 unten, 1 oben
     else{ell(c,z*17,-66,8,9,'#fff',3);ell(c,z*17+(o.look||0)*2,-65,3.5,4.5,LINE);}}
   box(c,-8,-36,16,13,3,'#fff',3);c.beginPath();c.moveTo(0,-36);c.lineTo(0,-23);c.strokeStyle=LINE;c.lineWidth=2;c.stroke();
   box(c,-42,-82,84,14,7,o.band||'#f0483e',4);c.restore();}
-function moBomb(c,x,y,u,t){c.save();c.translate(x,y+104*(1-u));stamp(c,'bomb',0,-36,84);zxBurstSpark(c,22,-72,t);c.restore();}
-function moMallet(c,x,y,color,u){c.save();c.translate(x,y);c.rotate(-1.2+u*1.5);c.translate(0,-10);box(c,-5,-72,10,72,4,'#c98a4d',3.5);box(c,-26,-96,52,34,9,color,4);box(c,-26,-86,52,6,0,'rgba(255,255,255,.35)');c.restore();}
-G({id:'mole',n:'Maulwurf',c:ACT,i:'i_mole',bg:'#7a9a1c',h:'Alle sehen dasselbe Lochfeld. Taucht ein Maulwurf auf, tippe so schnell wie möglich auf sein Loch: Wer ihn zuerst trifft, bekommt einen Punkt. Tippst du auf eine Bombe, verlierst du einen Punkt. Tippst du ins Leere, bist du kurz gesperrt. Wer zuerst 7 Punkte hat, gewinnt.',
-  init(n){return{n,sc:Array(n).fill(0),k:0,h:0,bad:0,on:0,life:0,w:1.6,pend:[],pt:0};},
+function moMallet(c,x,y,color,u,al){c.save();c.globalAlpha=al;c.translate(x+(1-u)*26,y-20-(1-u)*96);c.rotate((1-u)*.7);
+  box(c,-9,-170,18,150,6,'#c98a4d',4);box(c,-9,-170,6,150,3,'rgba(255,255,255,.25)');
+  box(c,-52,-34,104,62,16,color,5);box(c,-52,-34,104,14,8,'rgba(255,255,255,.35)');box(c,-52,14,104,14,8,'rgba(0,0,0,.18)');box(c,-62,-26,14,46,6,shade(color,-.2),4);box(c,48,-26,14,46,6,shade(color,-.2),4);c.restore();}
+function moSpawn(s,R){const free=range(s.n).filter(p=>!s.m.some(q=>q.c===p)),hs=range(9).filter(h=>!s.m.some(q=>q.h===h));if(!free.length||!hs.length)return;
+  s.k++;s.m.push({i:s.k,h:hs[R.int(hs.length)],c:free[R.int(free.length)],l:+Math.max(1.3,2-s.k*.02).toFixed(1)});}
+G({id:'mole',n:'Maulwurf',c:ACT,i:'i_mole',bg:'#8a4b2b',h:'Jeder Maulwurf trägt ein Stirnband in der Farbe eines Spielers.\nTippe nur auf die Löcher mit Maulwürfen in deiner eigenen Farbe: Das gibt einen Punkt.\nTippst du einen Maulwurf einer anderen Farbe, verlierst du einen Punkt.\nTippst du ins Leere, bist du kurz gesperrt.\nWer zuerst 7 Punkte hat, gewinnt.',
+  init(n){return{n,sc:Array(n).fill(0),k:0,m:[],w:1.2};},
   score:(s,i)=>s.sc[i],
-  abot:(s,p,R)=>s.on?{k:s.k,h:s.h,ms:200+Math.floor(Math.random()*500)}:null,
-  act(s,p,a,R){if(s.end||!s.on||!a||a.k!==s.k||a.h!==s.h||!Number.isInteger(p)||p<0||p>=s.n)return;
-    if(s.bad){s.sc[p]=Math.max(0,s.sc[p]-1);zxPush(s,'boom',p,s.h,s.k);s.on=0;s.w=1.2+R()*1.6;s.pend=[];return;}
-    const ms=+a.ms;if(!(ms>=80&&ms<=5000)||s.pend.some(q=>q[0]===p))return;s.pend.push([p,Math.round(ms)]);if(s.pend.length===1)s.pt=.45;},
+  abot:(s,p)=>{const m=s.m.find(q=>q.c===p);return m?{h:m.h}:null;},
+  act(s,p,a,R){if(s.end||!a||!Number.isInteger(p)||p<0||p>=s.n||!Number.isInteger(a.h)||a.h<0||a.h>8)return;
+    const i=s.m.findIndex(q=>q.h===a.h);if(i<0)return;const m=s.m[i];
+    if(m.c===p){s.m.splice(i,1);s.sc[p]++;zxPush(s,'hit',p,m.h,m.c);if(s.sc[p]>=MO_WIN)s.end={w:[p]};}
+    else{s.sc[p]=Math.max(0,s.sc[p]-1);zxPush(s,'wrong',p,m.h,m.c);}},
   tick(s,dt,inp,R){if(s.end)return;
-    if(s.on){s.life-=dt;
-      if(s.pend.length){s.pt-=dt;if(s.pt<=0){const w=s.pend.reduce((a,b)=>b[1]<a[1]?b:a);s.sc[w[0]]++;zxPush(s,'hit',w[0],s.h,w[1]);s.on=0;s.pend=[];s.w=1+R()*1.8;if(s.sc[w[0]]>=MO_WIN)s.end={w:[w[0]]};}}
-      else if(s.life<=0){s.on=0;s.w=.8+R()*1.6;zxPush(s,'gone',-1,s.h,s.k);}}
-    else{s.w-=dt;if(s.w<=0){s.k++;s.bad=s.k>2&&R()<.25?1:0;let h;do{h=R.int(9);}while(h===s.h&&s.k>1);s.h=h;s.on=1;s.life=s.bad?1.7:1.5;s.pend=[];}}
-    s.note=s.on?(s.bad?'Vorsicht, Bombe!':'Jetzt zuhauen!'):'Warte …';},
+    s.m.forEach(q=>q.l=+(q.l-dt).toFixed(2));s.m=s.m.filter(q=>q.l>0);
+    s.w-=dt;if(s.w<=0){moSpawn(s,R);s.w=.5+R()*.9;}
+    s.note='Nur deine Farbe schlagen!';},
   draw(r,s,me,act,mem,input){mem.s=s;mem.act=act;mem.me=me;
-    stage(r,mem,{w:400,h:450,hint:'Tippe auf das Loch, sobald ein Maulwurf auftaucht',down:(x,y)=>{const S=mem.s,now=performance.now();if(S.end||now<(mem.lock||0))return;
+    stage(r,mem,{w:400,h:450,hint:'Tippe nur Maulwürfe mit deinem Stirnband. Andere Farben kosten einen Punkt.',down:(x,y)=>{const S=mem.s,now=performance.now();if(S.end||now<(mem.lock||0))return;
       let hit=-1;for(let h=0;h<9;h++){const q=moPos(h);if(Math.abs(x-q[0])<58&&y>q[1]-92&&y<q[1]+30)hit=h;}if(hit<0)return;
       (mem.mal=mem.mal||[]).push({h:hit,t:0,p:mem.me});
-      if(S.on&&S.k===mem.k&&hit===S.h&&!mem.tapped&&!S.pend.some(q=>q[0]===mem.me)){const ms=now-mem.t0;if(ms>=80){mem.tapped=true;mem.act({k:S.k,h:hit,ms:Math.round(ms)});return;}}
-      if(!(S.on&&S.k===mem.k&&hit===S.h)){mem.lock=now+600;zxText(mem,'Daneben!',moPos(hit)[0],moPos(hit)[1]-60,'#fff',26);}}},input,(c,dt,t)=>{
+      const m=S.m.find(q=>q.h===hit);
+      if(m){mem.act({h:hit});if(m.c!==mem.me){mem.lock=now+600;}return;}
+      mem.lock=now+600;zxText(mem,'Daneben!',moPos(hit)[0],moPos(hit)[1]-70,'#fff',28,'fs');}},input,(c,dt,t)=>{
       const s=mem.s,me=mem.me,now=performance.now();c.clearRect(0,0,400,450);
-      c.fillStyle='#8bc34a';c.fillRect(0,0,400,450);c.fillStyle='#7db33e';const Rn=RNG(8);for(let i=0;i<26;i++){const x=Rn()*400,y=Rn()*450;c.fillRect(x,y,14,5);c.fillRect(x+5,y-5,4,10);}
-      if(s.on&&s.k!==mem.k){mem.k=s.k;mem.t0=now;mem.tapped=false;mem.up=0;}
+      c.fillStyle='#a8622f';c.fillRect(0,0,400,450);c.fillStyle='#965829';const Rn=RNG(8);for(let i=0;i<30;i++){const x=Rn()*400,y=Rn()*450;c.fillRect(x,y,14,5);c.fillRect(x+5,y-5,4,10);}
       zxEach(mem,s,e=>{const q=moPos(e.a);
-        if(e.t==='hit'){mem.dz={h:e.a,t:0};if(e.p!==me)(mem.mal=mem.mal||[]).push({h:e.a,t:0,p:e.p});zxBurst(mem,q[0],q[1]-40,18,[col(e.p),'#fff','#ffc629'],220,{life:.7,r:5});zxText(mem,'+1 · '+e.b+' ms',q[0],q[1]-96,col(e.p),22);zxText(mem,zpNm(e.p,7),q[0],q[1]-122,'#fff',18);mem.shake=.15;}
-        else if(e.t==='boom'){mem.bm={h:e.a,t:0};zxBurst(mem,q[0],q[1]-40,34,['#ff7f32','#ffc629','#f0483e','#333'],280,{life:.9,r:7});zxText(mem,zpNm(e.p,7)+' −1',q[0],q[1]-100,'#fff',26);mem.shake=.35;}});
-      mem.up=s.on&&s.k===mem.k?Math.min(1,(mem.up||0)+dt*8):Math.max(0,(mem.up||0)-dt*8);
+        if(e.t==='hit'){mem.dz={h:e.a,t:0,c:e.b};for(const k in mem.mu||{})if(mem.mu[k].h===e.a)delete mem.mu[k];if(e.p!==me)(mem.mal=mem.mal||[]).push({h:e.a,t:0,p:e.p});zxBurst(mem,q[0],q[1]-40,18,[col(e.p),'#fff','#ffc629'],220,{life:.7,r:5});zxText(mem,'+1',q[0],q[1]-100,col(e.p),26,'fs');zxText(mem,zpNm(e.p,7),q[0],q[1]-126,'#fff',18,'fs');mem.shake=.15;}
+        else if(e.t==='wrong'){if(e.p!==me)(mem.mal=mem.mal||[]).push({h:e.a,t:0,p:e.p});zxText(mem,zpNm(e.p,7)+' −1',q[0],q[1]-100,'#fff',24,'fs');zxBurst(mem,q[0],q[1]-40,8,['#fff','#ffc629'],120,{life:.4,r:3});}});
+      // Maulwuerfe: rauf und runter
+      const mu=mem.mu||(mem.mu={});for(const m of s.m){const o=mu[m.i]||(mu[m.i]={u:0,h:m.h,c:m.c});o.u=Math.min(1,o.u+dt*8);o.on=1;}
+      for(const k in mu){if(!s.m.some(m=>String(m.i)===k)){mu[k].u-=dt*8;if(mu[k].u<=0)delete mu[k];}}
       mem.shake=Math.max(0,(mem.shake||0)-dt);c.save();if(mem.shake>0)c.translate((Math.random()-.5)*12*mem.shake*3,(Math.random()-.5)*12*mem.shake*3);
-      const dz=mem.dz;if(dz){dz.t+=dt;if(dz.t>.7)mem.dz=null;}const bm=mem.bm;if(bm){bm.t+=dt;if(bm.t>.5)mem.bm=null;}
+      const dz=mem.dz;if(dz){dz.t+=dt;if(dz.t>.7)mem.dz=null;}
       for(let h=0;h<9;h++){const[x,y]=moPos(h);moHole(c,x,y,true);
         c.save();c.beginPath();c.rect(x-70,y-130,140,130+14);c.clip();
-        const on=s.on&&s.h===h&&s.k===mem.k;
-        if(on){const u=zxOut(mem.up);if(s.bad)moBomb(c,x,y,u,t);else moMole(c,x,y,u,{look:Math.sin(t*3),band:'#f0483e',t});}
-        else if(dz&&dz.h===h){const u=Math.max(0,1-dz.t*3.2);moMole(c,x,y+6,u,{dizzy:1,t,band:'#f0483e'});if(u>0.1)for(let i=0;i<3;i++)stamp(c,'star',x+Math.cos(t*8+i*2.1)*34,y-96+Math.sin(t*8+i*2.1)*8,18);}
+        for(const k in mu){const o=mu[k];if(o.h!==h)continue;moMole(c,x,y,zxOut(o.u),{look:Math.sin(t*3),band:col(o.c),t});}
+        if(dz&&dz.h===h){const u=Math.max(0,1-dz.t*3.2);moMole(c,x,y+6,u,{dizzy:1,t,band:col(dz.c)});if(u>0.1)for(let i=0;i<3;i++)stamp(c,'star',x+Math.cos(t*8+i*2.1)*34,y-96+Math.sin(t*8+i*2.1)*8,18);}
         c.restore();moHole(c,x,y,false);
-        if(bm&&bm.h===h){c.globalAlpha=1-bm.t*2;ell(c,x,y-40,20+bm.t*160,20+bm.t*130,'#ffc629');c.globalAlpha=1;}}
-      mem.mal=(mem.mal||[]).filter(m=>(m.t+=dt)<.34);for(const m of mem.mal){const[x,y]=moPos(m.h),u=Math.min(1,m.t/.14);moMallet(c,x+30,y-12,col(m.p),m.t<.14?u:1-(m.t-.14)/.2*.6);
-        if(m.t>.1&&m.t<.22){c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(x,y-28,34,-.5,.5);c.stroke();}}
-      c.restore();zxDraw(c,mem,dt);
+        if(s.m.some(m=>m.h===h&&m.c===me)){c.strokeStyle='#fff';c.lineWidth=4;c.setLineDash([8,7]);c.lineDashOffset=-t*20;c.beginPath();c.ellipse(x,y+6,64,26,0,0,TAU);c.stroke();c.setLineDash([]);}}
+      mem.mal=(mem.mal||[]).filter(m=>(m.t+=dt)<.4);for(const m of mem.mal){const[x,y]=moPos(m.h),u=m.t<.12?zxOut(m.t/.12):1-(m.t-.12)/.28*.5;moMallet(c,x,y,col(m.p),u,m.t>.3?1-(m.t-.3)*10:1);
+        if(m.t>.1&&m.t<.22){c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(x,y-8,64,.2,Math.PI-.2);c.stroke();}}
+      c.restore();
+      if(now<(mem.lock||0)){c.globalAlpha=.3;c.fillStyle='#14161f';c.fillRect(0,0,400,450);c.globalAlpha=1;label(c,'Gesperrt',200,425,34,'#fff',6);}
+      zxDraw(c,mem,dt);zxDraw(c,mem,dt,'fs');
       range(s.n).forEach(p=>{const w=Math.min(96,380/s.n);zxPill(c,200+(p-(s.n-1)/2)*(w+3),20,w,p,zpNm(p,5)+' '+s.sc[p]);});
-      if(now<(mem.lock||0)){c.globalAlpha=.55;c.fillStyle='#14161f';c.fillRect(0,0,400,450);c.globalAlpha=1;label(c,'Gesperrt',200,225,44,'#fff',7);}
-      else if(s.on&&s.bad&&now-mem.t0>250)label(c,'Finger weg!',200,430,30,'#fff',6);
-      else if(s.on&&!s.bad&&now-mem.t0>150&&!mem.tapped)label(c,'JETZT!',200,430,34*(1+.05*Math.sin(t*12)),'#fff',6);});}});
+      });}});
 
 // ---------- Bogenschießen: Ziehen und Loslassen, Wind und Zittern beachten, je 5 Pfeile
 const AR_CX=200,AR_CY=190,AR_R=140,AR_K=2.6,AR_N=5,AR_BX=200,AR_BY=452;

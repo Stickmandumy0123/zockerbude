@@ -42,7 +42,7 @@ svg.bd{display:block;width:100%;margin:6px auto;overflow:visible;touch-action:ma
 .mi{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.16,1,.3,1)}
 .mc.up .mi{transform:rotateY(180deg)}
 .mf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3.5px solid var(--ink);border-radius:12px;display:grid;place-items:center;box-shadow:0 3px 0 rgba(20,22,31,.35)}
-.mb{background:#5a67d8}
+.mb{background:#ffc629;border-color:#fff;box-shadow:0 0 0 3.5px var(--ink),0 6px 0 3px rgba(20,22,31,.3)}
 .mfr{transform:rotateY(180deg);background:#fff}.mfr .pic{width:80%}
 .mc.got .mfr{background:var(--gc)}
 `));
@@ -203,8 +203,8 @@ G({id:'rev',n:'Reversi',c:BR,i:'i_rev',bg:'#8a5a3a',h:'Schließe fremde Steine z
     r.replaceChildren(bdBind(bdSvg(V,V,h+d+hints),act));}});
 // ---------- Memory
 const MEMO=['apple','banana','cherry','fish','star','heart','car','ball','house','crown','tree','sun','gem','rocket','balloon','ice','melon','pine'];
-const mBack='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path d="M20 4l16 16-16 16L4 20z" fill="#8f9af0" opacity=".85"/><path d="M20 13l7 7-7 7-7-7z" fill="#5a67d8"/></svg>')+'")';
-document.head.append(el('style',null,'.mb{background:#5a67d8 '+mBack+' center/48% auto no-repeat}'));
+const mBack='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path d="M20 4l16 16-16 16L4 20z" fill="#ffe07a" opacity=".85"/><path d="M20 13l7 7-7 7-7-7z" fill="#ff9a1f"/></svg>')+'")';
+document.head.append(el('style',null,'.mb{background:#ffc629 '+mBack+' center/48% auto no-repeat}'));
 G({id:'memo',n:'Memory',c:'Party',i:'i_memo',bg:'#4c5fd0',h:'Decke 2 Karten auf. Bei einem Paar bekommst du den Punkt und bist nochmal dran.',
   init:(n,R)=>({turn:0,cards:R.shuffle([...MEMO,...MEMO]),open:[],got:Array(36).fill(null)}),
   score:(s,i)=>s.got.filter(v=>v===i).length/2,
@@ -238,6 +238,7 @@ function ludo(id,n_,quick){G({id,n:n_,c:BR,i:quick?'i_ludoq':'i_ludo',bg:quick?'
   skip(s){s.roll=true;s.tries=0;nextP(s);},
   draw(r,s,me,act,mem){(mem.tm||[]).forEach(clearTimeout);mem.tm=[];clearInterval(mem.iv);const c=60,m=12,V=11*c+2*m,P=([x,y])=>[m+x*c+c/2,m+y*c+c/2],used=range(s.n).map(p=>corner(s,p)),colOf=q=>{const p=used.indexOf(q);return p<0?'#d5dbe8':col(p);};
     let h=bdPanel(m,m,11*c,11*c,24,'#fff8e6');
+    h+=`<clipPath id="ldc${id}"><rect x="${m}" y="${m}" width="${11*c}" height="${11*c}" rx="24"/></clipPath><g clip-path="url(#ldc${id})">`+[[0,0],[1,0],[1,1],[0,1]].map(([qx,qy],q)=>`<rect x="${m+qx*5.5*c}" y="${m+qy*5.5*c}" width="${5.5*c}" height="${5.5*c}" fill="${shade(colOf(q),.86)}"/>`).join('')+`</g>`;
     for(let q=0;q<4;q++){const b=BASES[q],x=m+Math.min(...b.map(a=>a[0]))*c+5,y=m+Math.min(...b.map(a=>a[1]))*c+5;
       h+=`<rect x="${x}" y="${y}" width="${2*c-10}" height="${2*c-10}" rx="18" fill="${shade(colOf(q),.5)}" stroke="${LINE}" stroke-width="4"/>`+b.map(t=>{const[px,py]=P(t);return`<circle cx="${px}" cy="${py}" r="19" fill="${shade(colOf(q),.78)}" stroke="${LINE}" stroke-width="3" stroke-opacity=".5"/>`;}).join('');}
     h+=`<path d="${TRACK.map((t,i)=>(i?'L':'M')+P(t).join(' ')).join('')}z" stroke="#efe4c4" stroke-width="50" stroke-linejoin="round" fill="none"/>`;
