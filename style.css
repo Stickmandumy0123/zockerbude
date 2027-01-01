@@ -36,3 +36,6 @@ canvas.stage{display:block;width:100%;touch-action:none;border-radius:18px;borde
 svg.board{display:block;width:100%;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .rnd{background:#fff}#skip{margin-top:14px}
+.rules{padding:18px;margin-top:26px}.rules .pic{width:132px;display:block;margin:0 auto 8px}.rules h2{text-align:center;font-size:30px;margin-bottom:10px}.rules ul{list-style:none;display:grid;gap:9px}
+.rules li{padding-left:26px;position:relative;font-size:17px;line-height:1.35}.rules li::before{content:'';position:absolute;left:2px;top:6px;width:12px;height:12px;border-radius:50%;background:#ffc629;border:3px solid var(--ink)}
+.over{position:fixed;inset:0;background:rgba(20,22,31,.72);z-index:9;overflow:auto;padding:12px;display:grid;place-items:center}.over>div{width:100%;max-width:480px}
